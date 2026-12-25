@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkçe harf düzeltici</title>
+<meta name="description" content="Türkçe metni i/İ hatası olmadan büyük harfe çevirir, bozulmuş harfleri onarır.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<style>
+li{display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:center}
+li h2{margin:0;font-size:.9375rem;color:var(--soft);font-weight:400}
+li p{font-weight:700;font-size:1.1875rem;white-space:pre-wrap;overflow-wrap:anywhere}
+li button{min-width:88px;text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>İstanbul'un noktası yerinde kalsın</h1>
+  <p>Bazı programlar "istanbul"u "ISTANBUL" yapar, bazı dosyalarda "ş" yerine "ÅŸ" çıkar. Metnini yapıştır, doğrusunu kopyala.</p>
+</header>
+<main>
+  <div class="sheet"><textarea id="metin" aria-label="Metin" spellcheck="false" placeholder="Metnini buraya yapıştır"></textarea></div>
+  <div class="row"><button class="link" id="temizle" type="button">Metni temizle</button></div>
+  <p class="note" id="not" aria-live="polite"></p>
+  <ul id="liste"></ul>
+</main>
+<footer>Metnin cihazından çıkmaz. TBMM gibi kısaltmalar ve özel adlar "Cümle düzeni"nde küçülebilir, kopyalamadan önce göz at. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script>
+const $ = id => document.getElementById(id);
+// Yanlış karakter kodlamasıyla bozulmuş Türkçe harfler
+const BOZUK = {
+  'Ä±': 'ı', 'Ä°': 'İ', 'ÅŸ': 'ş', 'Åž': 'Ş', 'ÄŸ': 'ğ', 'Äž': 'Ğ', 'Ã§': 'ç', 'Ã‡': 'Ç', 'Ã¶': 'ö', 'Ã–': 'Ö', 'Ã¼': 'ü', 'Ãœ': 'Ü',
+  'ý': 'ı', 'Ý': 'İ', 'þ': 'ş', 'Þ': 'Ş', 'ð': 'ğ', 'Ð': 'Ğ'
+};
+const bozukRe = new RegExp(Object.keys(BOZUK).join('|'), 'g');
+const onar = s => s.normalize('NFC').replace(bozukRe, m => BOZUK[m]).replace(/i\u0307/g, 'i');
+
+const buyuk = s => s.toLocaleUpperCase('tr'), kucuk = s => s.toLocaleLowerCase('tr');
+const ilk = s => buyuk(s[0]) + s.slice(1);
+const BAGLAC = new Set(['ve', 'ile', 'veya', 'ya', 'da', 'de', 'ki', 'mi', 'mı', 'mu', 'mü', 'için']);
+const SADE = { ı: 'i', ş: 's', ğ: 'g', ç: 'c', ö: 'o', ü: 'u', â: 'a', î: 'i', û: 'u' };
+
+const TURLER = [
+  ['Tamamı büyük', buyuk],
+  ['Tamamı küçük', kucuk],
+  ['Başlık düzeni', s => kucuk(s).split('\n').map(satir => {
+    let n = 0;
+    return satir.replace(/\p{L}[\p{L}'’]*/gu, k => n++ && BAGLAC.has(k) ? k : ilk(k));
+  }).join('\n')],
+  ['Cümle düzeni', s => kucuk(s).replace(/(^|[.!?…]\s+|\n\s*)(\p{L})/gu, (_, a, h) => a + buyuk(h))],
+  ['Web adresi', s => kucuk(s).replace(/[ışğçöüâîû]/g, h => SADE[h]).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')]
+];
+
+function yaz() {
+  const ham = $('metin').value, s = onar(ham);
+  $('liste').hidden = !ham.trim();
+  $('not').textContent = !ham.trim() ? 'Yapıştırdığın anda sonuçları burada görürsün.' : s !== ham.normalize('NFC') ? 'Bozuk harfler onarıldı.' : '';
+  const satirlar = s !== ham.normalize('NFC') ? [['Onarılmış metin', x => x], ...TURLER] : TURLER;
+  $('liste').replaceChildren(...satirlar.map(([ad, f]) => {
+    const li = document.createElement('li'), d = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'), b = document.createElement('button');
+    h.textContent = ad; p.textContent = f(s); d.append(h, p);
+    b.type = 'button'; b.className = 'link'; b.textContent = 'Kopyala'; b.setAttribute('aria-label', ad + ' sonucunu kopyala');
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(p.textContent); b.textContent = 'Kopyalandı'; }
+      catch { getSelection().selectAllChildren(p); b.textContent = 'Seçildi'; }
+      setTimeout(() => { b.textContent = 'Kopyala'; }, 1500);
+    };
+    li.append(d, b); return li;
+  }));
+}
+$('metin').addEventListener('input', yaz);
+$('temizle').addEventListener('click', () => { $('metin').value = ''; yaz(); $('metin').focus(); });
+$('metin').value = "istanbul'da ılık bir akşam ve Ã§ilekli ÅŸerbet"; yaz();
+</script>
+</body>
+</html>
