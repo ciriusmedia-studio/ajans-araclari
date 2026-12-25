@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reels alan kontrolü</title>
+<meta name="description" content="Kapağındaki yazılar Instagram düğmelerinin altında kalıyor mu? Görselini aç, yazıyı işaretle, sonucu gör.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mat:#17604f; --mat-line:#2a7563; --mat-text:#e3f1ec;
+  --paper:#ffffff; --ink:#10231d; --soft:#51655e; --rule:#cfdad5;
+  --gel:#e8315b; --gel-text:#b3153c; --ok:#17604f; --blade:#ffd23f;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 1rem/1.5 "Schibsted Grotesk","Segoe UI",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blade);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.page{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+
+.panel{padding:40px 36px 32px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0 0 12px;font-size:2.5rem;line-height:1.02;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.lead{margin:0;color:var(--soft);max-width:38ch}
+h2{margin:0 0 8px;font-size:1.0625rem;font-weight:700}
+
+.open{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer;border-radius:4px}
+.open:hover{background:#000}
+.open:focus-within{outline:3px solid var(--blade);outline-offset:2px}
+.open input{position:absolute;width:1px;height:1px;opacity:0}
+.file-note{margin:10px 0 0;font-size:.9375rem;color:var(--soft)}
+
+.places{display:grid;border-top:1px solid var(--rule)}
+.places button{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:48px;padding:0 12px;background:none;border:0;border-bottom:1px solid var(--rule);text-align:left;cursor:pointer}
+.places button:hover{background:#f1f5f3}
+.places button[aria-pressed=true]{background:var(--mat);color:#fff;font-weight:700}
+.places .state{font-size:.9375rem;font-weight:500}
+.places .bad{color:var(--gel-text)}
+.places .good{color:var(--ok)}
+.places [aria-pressed=true] .state{color:#fff}
+
+.result{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.result li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
+.result b{font-weight:700}
+.result p{margin:0;grid-column:1;color:var(--soft);font-size:.9375rem}
+.result .bad b{color:var(--gel-text)}
+.result .good b{color:var(--ok)}
+.result button{grid-row:1/3;grid-column:2;min-height:44px;padding:0 10px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--soft)}
+.empty{margin:0;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}
+.link{min-height:44px;padding:0;background:none;border:0;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
+.link:hover{text-decoration-color:var(--gel)}
+
+.notes{margin-top:auto;padding-top:20px;border-top:1px solid var(--rule);font-size:.875rem;color:var(--soft)}
+.notes p{margin:0 0 8px}
+
+/* Kesim matı */
+.stage{position:sticky;top:0;height:100vh;padding:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--mat-text);
+  background-color:var(--mat);
+  background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:40px 40px;background-position:center}
+.stage.drop{background-color:#1f7763}
+.frame{position:relative;height:min(calc(100vh - 130px),900px);aspect-ratio:9/16;background:#000;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gel{position:absolute;background:var(--gel);opacity:.62;pointer-events:none;transition:all .25s ease}
+.safe{position:absolute;outline:2px solid var(--blade);pointer-events:none;transition:all .25s ease}
+.gel-label{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:.875rem;pointer-events:none;transition:all .25s ease;text-shadow:0 1px 3px rgba(80,0,20,.7)}
+.box{position:absolute;border:3px solid #fff;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px var(--ink);cursor:move;padding:0;touch-action:none}
+.box.bad{border-style:dashed}
+.box:focus-visible{outline:4px solid var(--blade);outline-offset:3px}
+.box span{position:absolute;left:-3px;bottom:100%;margin-bottom:3px;padding:1px 7px;background:var(--ink);color:#fff;font-size:.8125rem;font-weight:700;white-space:nowrap}
+.box i{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;cursor:nwse-resize;touch-action:none}
+.box i::after{content:"";position:absolute;inset:7px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.hint{margin:0;padding:4px 12px;background:var(--mat);text-align:center;font-size:.9375rem;max-width:52ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (max-width:860px){
+  .page{display:flex;flex-direction:column}
+  .panel{display:contents}
+  .panel>*{margin:0 20px}
+  .intro{order:1;padding-top:28px}
+  .stage{order:2;position:relative;height:auto;padding:28px 20px 20px;margin:24px 0}
+  .where{order:3}.check{order:4;margin-top:28px!important}.save{order:5;margin-top:28px!important}
+  .notes{order:6;margin:28px 20px 24px}
+  .frame{height:auto;width:min(100%,360px)}
+  h1{font-size:2.125rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="panel">
+    <section class="intro">
+      <h1>Yazın düğmelerin altında kalmasın</h1>
+      <p class="lead">Kapağını aç, üzerindeki yazıyı işaretle. Reels, hikâye ve profilde görünüp görünmediğini hemen gör.</p>
+      <div style="margin-top:20px">
+        <label class="open"><input type="file" id="file" accept="image/*">Görsel seç</label>
+        <p class="file-note" id="fileNote">Şu an örnek bir kapak görüyorsun.</p>
+      </div>
+    </section>
+
+    <section class="where">
+      <h2>Nerede görünecek?</h2>
+      <div class="places" id="places"></div>
+    </section>
+
+    <section class="check">
+      <h2 id="resultTitle">Sonuç</h2>
+      <div aria-live="polite"><ul class="result" id="result"></ul><p class="empty" id="empty" hidden>Görselin üzerinde parmağını veya fareyi sürükleyip yazının etrafına bir kutu çiz.</p></div>
+      <div class="row"><button class="link" id="add" type="button">Kutu ekle</button><button class="link" id="clear" type="button">Kutuları temizle</button></div>
+    </section>
+
+    <section class="save">
+      <h2>Tasarım programında kullan</h2>
+      <p class="empty">Saydam kılavuzu Canva, Photoshop veya CapCut'ta tasarımının üstüne koy. Yayınlamadan önce kaldır.</p>
+      <div class="row"><button class="link" id="guide" type="button">Saydam kılavuzu indir</button><button class="link" id="marked" type="button">İşaretli görseli indir</button></div>
+    </section>
+
+    <footer class="notes">
+      <p>Görselin cihazından çıkmaz, hiçbir yere yüklenmez.</p>
+      <p>Reels ve hikâye payları Meta'nın reklamlar için önerdiği oranlara dayanır. Normal paylaşımlar için resmî bir ölçü yok; telefona ve uygulama sürümüne göre küçük farklar olabilir.</p>
+      <p>Bağımsız, açık kaynak bir araçtır. Instagram veya Meta ile ilgisi yoktur.</p>
+    </footer>
+  </div>
+
+  <section class="stage" id="stage" aria-label="Önizleme">
+    <div class="frame" id="frame">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div id="overlay"></div>
+      <div id="boxes"></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  // Kenar payları (oran). Ölçü değişirse yalnızca burayı güncelle.
+  const PLACES = {
+    reels:  { ad: 'Reels',           ust: .14,  alt: .35,  yan: .06, neden: 'düğme ve açıklamaların altında' },
+    hikaye: { ad: 'Hikâye',          ust: .14,  alt: .20,  yan: .06, neden: 'profil adı ve yanıt alanının altında' },
+    profil: { ad: 'Profil ızgarası', ust: .125, alt: .125, yan: 0,   neden: 'kırpılan alanda' }
+  };
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), cx = cv.getContext('2d'), frame = $('frame');
+  let place = 'reels', nextId = 1, isExample = true;
+  let boxes = [];
+
+  const safeOf = k => {
+    const p = PLACES[k];
+    return { l: Math.round(W * p.yan), r: W - Math.round(W * p.yan), t: Math.round(H * p.ust), b: H - Math.round(H * p.alt) };
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function overflow(box, k) {
+    const s = safeOf(k);
+    return {
+      ust: Math.max(0, Math.round(s.t - box.y)),
+      alt: Math.max(0, Math.round(box.y + box.h - s.b)),
+      sol: Math.max(0, Math.round(s.l - box.x)),
+      sag: Math.max(0, Math.round(box.x + box.w - s.r))
+    };
+  }
+  const isBad = (box, k) => Object.values(overflow(box, k)).some(v => v > 0);
+
+  function advice(box, k) {
+    const o = overflow(box, k), s = safeOf(k), out = [];
+    if (box.h > s.b - s.t || box.w > s.r - s.l) return 'Yazı güvenli alana sığmıyor. Küçült veya kısalt.';
+    if (o.ust) out.push(o.ust + ' piksel aşağı');
+    if (o.alt) out.push(o.alt + ' piksel yukarı');
+    if (o.sol) out.push(o.sol + ' piksel sağa');
+    if (o.sag) out.push(o.sag + ' piksel sola');
+    return 'Bir kısmı ' + PLACES[k].neden + ' kalıyor. ' + out.join(', ') + ' taşı.';
+  }
+
+  /* Örnek kapak: bilerek hatalı yerleştirildi */
+  function drawExample() {
+    const f = '"Schibsted Grotesk","Segoe UI",sans-serif';
+    cx.fillStyle = '#f0b429'; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = '#d98e04'; cx.beginPath(); cx.arc(540, 820, 400, 0, 7); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(540, 820, 300, 0, 7); cx.fill();
+    cx.strokeStyle = '#fff'; cx.lineWidth = 58; cx.beginPath(); cx.arc(858, 820, 92, 0, 7); cx.stroke();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(540, 820, 300, 0, 7); cx.fill();
+    cx.fillStyle = '#4a2412'; cx.beginPath(); cx.arc(540, 820, 252, 0, 7); cx.fill();
+    cx.fillStyle = '#7a431f'; cx.beginPath(); cx.arc(540, 820, 210, 0, 7); cx.fill();
+    cx.fillStyle = '#4a2412'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+    cx.font = '800 118px ' + f; cx.fillText('Salı kavurduk', 540, 400);
+    cx.font = '700 84px ' + f; cx.fillText('Çarşamba içiyoruz', 540, 1475);
+  }
+  function setExample() {
+    drawExample();
+    boxes = [
+      { id: nextId++, x: 130, y: 295, w: 820, h: 145 },
+      { id: nextId++, x: 160, y: 1390, w: 760, h: 125 }
+    ];
+  }
+
+  function renderOverlay() {
+    const s = safeOf(place), pc = (v, t) => (v / t * 100) + '%';
+    const gel = (l, t, w, h) => `<div class="gel" style="left:${pc(l, W)};top:${pc(t, H)};width:${pc(w, W)};height:${pc(h, H)}"></div>`;
+    const word = place === 'profil' ? 'Kırpılır' : 'Kapanabilir';
+    $('overlay').innerHTML =
+      gel(0, 0, W, s.t) + gel(0, s.b, W, H - s.b) + gel(0, s.t, s.l, s.b - s.t) + gel(s.r, s.t, W - s.r, s.b - s.t) +
+      `<div class="safe" style="left:${pc(s.l, W)};top:${pc(s.t, H)};width:${pc(s.r - s.l, W)};height:${pc(s.b - s.t, H)}"></div>` +
+      `<div class="gel-label" style="top:3%">${word}</div><div class="gel-label" style="bottom:3%">${word}</div>`;
+    $('hint').textContent = 'Sarı çizginin içi güvenli: ' + (s.r - s.l) + ' × ' + (s.b - s.t) + ' piksel. Kırmızı yerlere yazı ve logo koyma.';
+  }
+
+  function renderPlaces() {
+    $('places').innerHTML = Object.entries(PLACES).map(([k, p]) => {
+      const n = boxes.filter(b => isBad(b, k)).length;
+      const st = !boxes.length ? '' : n ? `<span class="state bad">${n} sorun</span>` : '<span class="state good">Uygun</span>';
+      return `<button type="button" data-k="${k}" aria-pressed="${k === place}"><span>${p.ad}</span>${st}</button>`;
+    }).join('');
+  }
+
+  function renderResult() {
+    $('resultTitle').textContent = PLACES[place].ad + ' sonucu';
+    $('empty').hidden = boxes.length > 0;
+    $('clear').hidden = !boxes.length;
+    $('result').innerHTML = boxes.map((b, i) => {
+      const bad = isBad(b, place);
+      return `<li class="${bad ? 'bad' : 'good'}"><b>${i + 1}. yazı ${bad ? 'taşınmalı' : 'görünüyor'}</b>` +
+        `<p>${bad ? advice(b, place) : 'Tamamı güvenli alanda.'}</p>` +
+        `<button type="button" data-del="${b.id}" aria-label="${i + 1}. yazının kutusunu sil">Sil</button></li>`;
+    }).join('');
+  }
+
+  function placeBox(el, b, i) {
+    el.style.left = b.x / W * 100 + '%'; el.style.top = b.y / H * 100 + '%';
+    el.style.width = b.w / W * 100 + '%'; el.style.height = b.h / H * 100 + '%';
+    const bad = isBad(b, place);
+    el.classList.toggle('bad', bad);
+    el.setAttribute('aria-label', `${i + 1}. yazı, ${bad ? 'taşınmalı' : 'görünüyor'}. Ok tuşlarıyla taşı, Shift ile boyutlandır, Delete ile sil.`);
+    el.firstChild.textContent = (i + 1) + '. yazı';
+  }
+  function renderBoxes() {
+    const host = $('boxes'), keep = new Set(boxes.map(b => String(b.id)));
+    [...host.children].forEach(e => keep.has(e.dataset.id) || e.remove());
+    boxes.forEach((b, i) => {
+      let el = host.querySelector(`[data-id="${b.id}"]`);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'box'; el.dataset.id = b.id; el.tabIndex = 0; el.setAttribute('role', 'group');
+        el.innerHTML = '<span></span><i></i>';
+        host.append(el);
+      }
+      placeBox(el, b, i);
+    });
+  }
+  const refresh = () => { renderBoxes(); renderPlaces(); renderResult(); };
+  const refreshAll = () => { renderOverlay(); refresh(); };
+
+  /* Çizme, taşıma, boyutlandırma */
+  let drag = null;
+  const point = e => {
+    const r = frame.getBoundingClientRect();
+    return { x: clamp((e.clientX - r.left) / r.width * W, 0, W), y: clamp((e.clientY - r.top) / r.height * H, 0, H) };
+  };
+  frame.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const p = point(e), el = e.target.closest('.box');
+    if (el) {
+      const b = boxes.find(q => String(q.id) === el.dataset.id);
+      drag = { mode: e.target.tagName === 'I' ? 'size' : 'move', b, dx: p.x - b.x, dy: p.y - b.y };
+      el.focus({ preventScroll: true });
+    } else drag = { mode: 'new', x: p.x, y: p.y, b: null };
+    frame.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  frame.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const p = point(e);
+    if (drag.mode === 'new') {
+      if (!drag.b) {
+        if (Math.hypot(p.x - drag.x, p.y - drag.y) < 24) return;
+        drag.b = { id: nextId++ }; boxes.push(drag.b);
+      }
+      Object.assign(drag.b, { x: Math.min(p.x, drag.x), y: Math.min(p.y, drag.y), w: Math.max(40, Math.abs(p.x - drag.x)), h: Math.max(40, Math.abs(p.y - drag.y)) });
+      drag.b.x = Math.min(drag.b.x, W - drag.b.w); drag.b.y = Math.min(drag.b.y, H - drag.b.h);
+    } else if (drag.mode === 'move') {
+      drag.b.x = clamp(p.x - drag.dx, 0, W - drag.b.w); drag.b.y = clamp(p.y - drag.dy, 0, H - drag.b.h);
+    } else {
+      drag.b.w = clamp(p.x - drag.b.x, 40, W - drag.b.x); drag.b.h = clamp(p.y - drag.b.y, 40, H - drag.b.y);
+    }
+    refresh();
+  });
+  const stop = () => { drag = null; };
+  frame.addEventListener('pointerup', stop);
+  frame.addEventListener('pointercancel', stop);
+
+  $('boxes').addEventListener('keydown', e => {
+    const b = boxes.find(q => String(q.id) === e.target.dataset.id);
+    if (!b) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { boxes = boxes.filter(q => q !== b); refresh(); $('add').focus(); e.preventDefault(); return; }
+    const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    if (e.shiftKey) { b.w = clamp(b.w + d[0], 40, W - b.x); b.h = clamp(b.h + d[1], 40, H - b.y); }
+    else { b.x = clamp(b.x + d[0], 0, W - b.w); b.y = clamp(b.y + d[1], 0, H - b.h); }
+    refresh();
+  });
+
+  $('places').addEventListener('click', e => {
+    const t = e.target.closest('[data-k]'); if (!t) return;
+    place = t.dataset.k; refreshAll();
+    $('places').querySelector(`[data-k="${place}"]`).focus({ preventScroll: true });
+  });
+  $('result').addEventListener('click', e => {
+    const id = e.target.dataset.del; if (!id) return;
+    boxes = boxes.filter(b => String(b.id) !== id); refresh(); $('add').focus({ preventScroll: true });
+  });
+  $('add').addEventListener('click', () => {
+    const b = { id: nextId++, x: 240, y: clamp(700 + (boxes.length % 5) * 60, 0, 1700), w: 600, h: 140 };
+    boxes.push(b); refresh();
+    $('boxes').querySelector(`[data-id="${b.id}"]`).focus();
+  });
+  $('clear').addEventListener('click', () => { boxes = []; refresh(); $('add').focus({ preventScroll: true }); });
+
+  /* Görsel açma */
+  function load(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { $('fileNote').textContent = 'Bu dosya görsel değil. JPG, PNG veya WebP seç.'; return; }
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      isExample = false;
+      const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+      cx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      const off = Math.abs(im.naturalWidth / im.naturalHeight - 9 / 16) > .01;
+      $('fileNote').textContent = im.naturalWidth + ' × ' + im.naturalHeight + ' piksel. ' +
+        (off ? 'Oranı 9:16 değil, o yüzden kenarlarından kırpılmış görünüyor. 1080 × 1920 hazırlarsan ölçüler tam oturur.' : 'Oranı Reels için doğru.');
+      boxes = []; refresh();
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); $('fileNote').textContent = 'Görsel açılamadı. JPG, PNG veya WebP olarak kaydedip yeniden dene.'; };
+    im.src = url;
+  }
+  $('file').addEventListener('change', e => { load(e.target.files[0]); e.target.value = ''; });
+  const stage = $('stage');
+  addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('drop'); });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) stage.classList.remove('drop'); });
+  addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('drop'); load(e.dataTransfer.files[0]); });
+  addEventListener('paste', e => { const f = [...e.clipboardData.files][0]; if (f) load(f); });
+
+  /* İndirme */
+  function guide(c) {
+    const s = safeOf(place);
+    c.fillStyle = 'rgba(232,49,91,.5)';
+    c.fillRect(0, 0, W, s.t); c.fillRect(0, s.b, W, H - s.b);
+    c.fillRect(0, s.t, s.l, s.b - s.t); c.fillRect(s.r, s.t, W - s.r, s.b - s.t);
+    c.strokeStyle = '#ffd23f'; c.lineWidth = 6; c.strokeRect(s.l + 3, s.t + 3, s.r - s.l - 6, s.b - s.t - 6);
+  }
+  function save(withImage) {
+    const o = document.createElement('canvas'); o.width = W; o.height = H;
+    const c = o.getContext('2d');
+    if (withImage) c.drawImage(cv, 0, 0);
+    guide(c);
+    if (withImage) boxes.forEach(b => {
+      c.lineWidth = 14; c.strokeStyle = '#10231d'; c.strokeRect(b.x, b.y, b.w, b.h);
+      c.lineWidth = 7; c.strokeStyle = '#fff'; c.strokeRect(b.x, b.y, b.w, b.h);
+    });
+    o.toBlob(bl => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(bl);
+      a.download = (withImage ? 'isaretli-' : 'kilavuz-') + place + '-1080x1920.png';
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  }
+  $('guide').addEventListener('click', () => save(false));
+  $('marked').addEventListener('click', () => save(true));
+
+  setExample(); refreshAll();
+  if (document.fonts) Promise.all([document.fonts.load('800 118px "Schibsted Grotesk"', 'Salı'), document.fonts.load('700 84px "Schibsted Grotesk"', 'Çarş')])
+    .then(() => { if (isExample) drawExample(); }).catch(() => {});
+})();
+</script>
+</body>
+</html>
