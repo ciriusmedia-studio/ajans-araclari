@@ -30,7 +30,7 @@ Reklam metnindeki "sizi bekliyor", "kalitenin adresi" gibi kalıpları işaretle
 
 ## Bilgisayarında kullanmak
 
-**Code → Download ZIP** ile indir, zip dosyasını aç ve `index.html` dosyasına çift tıkla.
+**Code → Download ZIP** ile indir, zip dosyasını aç ve istediğin aracın klasöründeki `index.html` dosyasına çift tıkla.
 
 ## Katkı
 
