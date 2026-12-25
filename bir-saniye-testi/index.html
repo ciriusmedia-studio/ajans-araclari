@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bir saniye testi</title>
+<meta name="description" content="Reklamını bir saniye göster, ne hatırladığını sor.">
+<meta property="og:title" content="Bir saniye testi">
+<meta property="og:description" content="Reklamını bir saniye göster, ne hatırladığını sor.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#1f2f6b;--line:#384884}
+#perde{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#000;color:#fff;font-size:30vmin;font-weight:800}
+#perde canvas{width:auto;height:auto;max-width:100vw;max-height:100vh}
+#gorsel canvas{width:auto;max-width:100%;max-height:60vh;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Reklamını bir saniye görecekler</h1>
+  <p>Görselini aç, telefonu bir arkadaşına ver. Görsel bir an görünüp kapanır. Hatırlamıyorsa müşterin de hatırlamaz.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <div id="hazir">
+      <div class="row" style="margin:0 0 16px"><label class="btn" style="background:#fff"><input type="file" id="dosya" accept="image/*">Görsel seç</label><span class="note" id="not" aria-live="polite">Seçmezsen örnek bir reklam gösterilir.</span></div>
+      <div class="sec" id="sure" role="group" aria-label="Görünme süresi"></div>
+      <button class="btn" id="basla" type="button">Testi başlat</button>
+    </div>
+    <div id="sorular" hidden>
+      <label class="alan">Ne satıyordu?<input class="cevap"></label>
+      <label class="alan">Markanın adı neydi?<input class="cevap"></label>
+      <label class="alan">Senden ne yapmanı istiyordu?<input class="cevap"></label>
+      <button class="btn" id="bitir" type="button">Görseli göster</button>
+    </div>
+    <div id="son" hidden>
+      <div id="gorsel"></div>
+      <ul id="cevaplar" style="margin:16px 0"></ul>
+      <p>Üç cevap da doğruysa görselin işini yapıyor. Yanlış olan her cevap için o bilgiyi büyüt veya yanındaki kalabalığı azalt.</p>
+      <div class="row"><button class="btn" id="tekrar" type="button">Yeni test</button></div>
+    </div>
+  </div>
+  <div id="perde" hidden></div>
+</main>
+<footer>Görselin ve cevaplar cihazından çıkmaz. Bu hızlı bir kontroldür, birkaç farklı kişiyle dene. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+let resim = null, sure = 1000;
+function ornek() {
+  const cv = tuval(1080, 1350), c = cv.getContext('2d'), f = '"Schibsted Grotesk","Segoe UI",sans-serif';
+  c.fillStyle = '#ffd23f'; c.fillRect(0, 0, 1080, 1350); c.fillStyle = '#10231d'; c.textAlign = 'center';
+  c.font = '800 150px ' + f; c.fillText('Çamur mu?', 540, 300); c.font = '700 66px ' + f; c.fillText('Botunu bize getir', 540, 410);
+  c.fillStyle = '#6e3b2a'; c.beginPath(); c.moveTo(380, 520); c.lineTo(600, 520); c.lineTo(610, 780); c.quadraticCurveTo(800, 800, 830, 920); c.lineTo(370, 920); c.fill();
+  c.fillStyle = '#10231d'; c.fillRect(360, 920, 480, 46); c.fillRect(140, 1080, 800, 140);
+  c.fillStyle = '#fff'; c.font = '800 62px ' + f; c.fillText('Parlak Lostra, hemen ara', 540, 1172, 760); return cv;
+}
+function kopya(im) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.min(1, 1600 / Math.max(iw, ih)), cv = tuval(Math.round(iw * k), Math.round(ih * k)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); return cv; }
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+const kare = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+gorselSec($('dosya'), $('not'), i => { if ($('hazir').hidden) return; resim = i; $('not').textContent = 'Görsel hazır. Göstermeden telefonu uzat.'; });
+secici($('sure'), [[500, 'Yarım saniye'], [1000, '1 saniye'], [2000, '2 saniye']], sure, d => { sure = d; });
+$('basla').onclick = async () => {
+  const p = $('perde'); $('hazir').hidden = true; p.hidden = false;
+  for (const n of [3, 2, 1]) { p.textContent = n; await bekle(700); }
+  p.replaceChildren(kopya(resim || ornek())); await kare(); await bekle(sure);
+  p.replaceChildren(); p.hidden = true; $('sorular').hidden = false;
+  document.querySelectorAll('.cevap').forEach(i => { i.value = ''; }); document.querySelector('.cevap').focus();
+};
+$('bitir').onclick = () => {
+  $('gorsel').replaceChildren(kopya(resim || ornek()));
+  $('cevaplar').replaceChildren(...[...document.querySelectorAll('.alan')].map(a => el('li', {}, el('span', { className: 'note', textContent: a.firstChild.textContent }), el('p', { textContent: a.querySelector('input').value.trim() || 'Hatırlamadı' }))));
+  $('sorular').hidden = true; $('son').hidden = false; $('tekrar').focus({ preventScroll: true });
+};
+$('tekrar').onclick = () => { $('son').hidden = true; $('hazir').hidden = false; $('basla').focus(); };
+</script>
+</body>
+</html>

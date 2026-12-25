@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esnaf notu yapıcı</title>
+<meta name="description" content="Dükkân camına asılan o kâğıdı yap, hikâyende paylaş.">
+<meta property="og:title" content="Esnaf notu yapıcı">
+<meta property="og:description" content="Dükkân camına asılan o kâğıdı yap, hikâyende paylaş.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#8a4b0f;--line:#a0622a}
+.dar canvas{border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>5 dakikaya dönüyorum</h1>
+  <p>Dükkân camına asılan o kâğıdı yap. Notunu yaz, kâğıdını ve kalemini seç, hikâyende paylaş.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <label class="alan">Not<textarea id="metin" maxlength="140"></textarea></label>
+    <div class="row" style="margin:0 0 16px"><button class="link" id="baska" type="button">Başka bir not öner</button></div>
+    <div class="sec" id="kagit" role="group" aria-label="Kâğıt"></div>
+    <div class="sec" id="kalem" role="group" aria-label="Kalem"></div>
+    <div class="dar"><canvas id="cv" width="1080" height="1350" role="img" aria-label="Notun önizlemesi"></canvas></div>
+    <button class="btn" id="kaydet" type="button">Notu indir</button>
+  </div>
+</main>
+<footer>Yazdığın not cihazından çıkmaz. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+const c = $('cv').getContext('2d');
+const NOTLAR = ['5 dakikaya dönüyorum', 'Veresiye teklif etmeyin, dostluğumuz bozulmasın', 'İnternet yok. Birbirinizle konuşun.', 'Çırak aranıyor. Ustası da aranıyor.', 'Düğünümüz var, kapalıyız. Siz de gelin.', 'Son fiyat yazan fiyattır. Pazarlık çay içmeye gelenle yapılır.', 'Kapıyı kapatın, içerisi zor ısındı', 'Fotokopi var. Kahve yok. Sormayın.', 'Kedi dükkânındır. Biz kiracıyız.'];
+let kagit = 'beyaz', kalem = '#c1121f', sira = 0;
+function ciz() {
+  const g = c.createLinearGradient(0, 0, 1080, 1350);
+  g.addColorStop(0, '#31424d'); g.addColorStop(.5, '#1c272e'); g.addColorStop(1, '#2c3a43');
+  c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
+  c.fillStyle = 'rgba(255,255,255,.07)';
+  [[-100, 260], [330, 90], [760, 330]].forEach(([x, w]) => { c.beginPath(); c.moveTo(x + 420, 0); c.lineTo(x + 420 + w, 0); c.lineTo(x + w, 1350); c.lineTo(x, 1350); c.fill(); });
+  c.save(); c.translate(540, 670); c.rotate(-.035);
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 40; c.shadowOffsetY = 18;
+  c.fillStyle = kagit === 'karton' ? '#c49a6c' : '#fdfdf8'; c.fillRect(-420, -480, 840, 960); c.shadowColor = 'transparent';
+  if (kagit === 'defter') {
+    c.strokeStyle = '#a9c7e8'; c.lineWidth = 3; for (let y = -380; y < 470; y += 62) { c.beginPath(); c.moveTo(-420, y); c.lineTo(420, y); c.stroke(); }
+    c.strokeStyle = '#e88'; c.beginPath(); c.moveTo(-330, -480); c.lineTo(-330, 480); c.stroke();
+  }
+  if (kagit === 'karton') { c.strokeStyle = 'rgba(110,70,30,.22)'; c.lineWidth = 4; for (let x = -400; x < 420; x += 28) { c.beginPath(); c.moveTo(x, -480); c.lineTo(x, 480); c.stroke(); } }
+  const y = sigdir(c, $('metin').value.trim() || ' ', kagit === 'defter' ? 640 : 740, 820, b => '700 ' + b + 'px Kalam,"Comic Sans MS",cursive', 190, 1.16);
+  c.fillStyle = kalem; c.textAlign = 'center'; c.textBaseline = 'middle';
+  y.satirlar.forEach((t, i) => { c.save(); c.translate(kagit === 'defter' ? 45 : 0, (i - (y.satirlar.length - 1) / 2) * y.y); c.rotate([.012, -.016, .006][i % 3]); c.fillText(t, [6, -8, 3][i % 3], 0); c.restore(); });
+  c.fillStyle = 'rgba(235,225,170,.72)';
+  [[-420, -480, -.75], [420, -480, .75], [-420, 480, .75], [420, 480, -.75]].forEach(([x, yy, a]) => { c.save(); c.translate(x, yy); c.rotate(a); c.fillRect(-95, -28, 190, 56); c.restore(); });
+  c.restore();
+}
+secici($('kagit'), [['beyaz', 'Beyaz kâğıt'], ['defter', 'Defter yaprağı'], ['karton', 'Karton']], kagit, d => { kagit = d; ciz(); });
+secici($('kalem'), [['#c1121f', 'Kırmızı keçeli'], ['#1d3fa8', 'Mavi tükenmez'], ['#161616', 'Siyah keçeli']], kalem, d => { kalem = d; ciz(); });
+$('metin').value = NOTLAR[0];
+$('metin').addEventListener('input', ciz);
+$('baska').onclick = () => { sira = (sira + 1) % NOTLAR.length; $('metin').value = NOTLAR[sira]; ciz(); };
+$('kaydet').onclick = () => indir($('cv'), 'esnaf-notu.png');
+ciz(); document.fonts.load('700 100px Kalam', 'ığşİ').then(ciz, ciz);
+</script>
+</body>
+</html>

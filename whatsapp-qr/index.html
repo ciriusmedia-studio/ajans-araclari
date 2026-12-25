@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp linki ve QR</title>
+<meta name="description" content="Müşterin okutsun, mesajı hazır gelsin.">
+<meta property="og:title" content="WhatsApp linki ve QR">
+<meta property="og:description" content="Müşterin okutsun, mesajı hazır gelsin.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#0f5f3f;--line:#2a7657}
+.dar canvas{border:2px solid var(--ink)}
+#link{overflow-wrap:anywhere;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Numaranı kimse elle yazmasın</h1>
+  <p>WhatsApp linkini ve yazdırılabilir QR kartını hazırla. Müşterin okutunca mesajı hazır gelir, göndermesi yeter.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <label class="alan">WhatsApp numarası<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>
+    <label class="alan">Hazır mesaj<input id="mesaj" maxlength="200" value="Merhaba, bilgi almak istiyorum."></label>
+    <label class="alan">Kartın başlığı<input id="ustyazi" maxlength="40" value="Bize WhatsApp'tan yaz"></label>
+    <p class="note" id="not" aria-live="polite"></p>
+    <div id="sonuc" hidden>
+      <p id="link"></p>
+      <div class="dar"><canvas id="cv" width="1080" height="1350" role="img" aria-label="QR kodlu kart"></canvas></div>
+      <div class="row"><button class="btn" id="kaydet" type="button">Kartı indir</button><button class="link" id="kopya" type="button">Linki kopyala</button></div>
+    </div>
+  </div>
+</main>
+<footer>Numaran bu siteye gönderilmez, link ve QR cihazında hazırlanır. Bastırmadan önce kodu kendi telefonunla okut. WhatsApp ile resmî bir bağlantısı yoktur. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="../arac.js"></script>
+<script>
+// 05xx, 5xx, +90 ve 0090 yazımlarını tek biçime çevirir. Yurt dışı numaraları + veya 00 ile başlamalı.
+function numara(s) {
+  const arti = /^\s*(\+|00)/.test(s); let n = s.replace(/\D/g, '').replace(/^00/, '');
+  if (!arti) { if (/^0\d{10}$/.test(n)) n = '9' + n; else if (/^[1-9]\d{9}$/.test(n)) n = '90' + n; else if (!/^90\d{10}$/.test(n)) return null; }
+  if (/^90/.test(n) && n.length !== 12) return null;
+  return n.length >= 8 && n.length <= 15 ? n : null;
+}
+let adres = '';
+function yaz() {
+  const ham = $('tel').value.trim(), n = numara(ham); $('sonuc').hidden = !n;
+  $('not').textContent = !ham ? 'Numaranı yazınca kart burada görünür.' : n ? '' : 'Numara eksik veya fazla. 05xx xxx xx xx gibi yaz, yurt dışı numarasıysa + ile başla.';
+  if (!n) return;
+  if (typeof qrcode === 'undefined') { $('sonuc').hidden = true; $('not').textContent = 'QR parçası yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.'; return; }
+  const m = $('mesaj').value.trim(); adres = 'https://wa.me/' + n + (m ? '?text=' + encodeURIComponent(m) : ''); $('link').textContent = adres;
+  const q = qrcode(0, 'M'); q.addData(adres); q.make();
+  const c = $('cv').getContext('2d'), k = q.getModuleCount(), b = Math.floor(720 / (k + 8)), t = b * (k + 8), x0 = Math.round((1080 - t) / 2), y0 = 380, f = '"Schibsted Grotesk","Segoe UI",sans-serif';
+  c.fillStyle = '#0f5f3f'; c.fillRect(0, 0, 1080, 1350); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+  const y = sigdir(c, $('ustyazi').value.trim() || ' ', 920, 250, s => '800 ' + s + 'px ' + f, 110, 1.08);
+  y.satirlar.forEach((s, i) => c.fillText(s, 540, 210 + (i - (y.satirlar.length - 1) / 2) * y.y));
+  c.fillRect(x0, y0, t, t); c.fillStyle = '#000';
+  for (let r = 0; r < k; r++) for (let s = 0; s < k; s++) if (q.isDark(r, s)) c.fillRect(x0 + (s + 4) * b, y0 + (r + 4) * b, b, b);
+  c.fillStyle = '#fff'; c.font = '700 44px ' + f; c.fillText('Kameranı aç, kodu okut', 540, y0 + t + 80);
+  c.font = '400 44px ' + f; c.fillText(n.startsWith('90') ? '0' + n.slice(2).replace(/(\d{3})(\d{3})(\d\d)(\d\d)/, ' ($1) $2 $3 $4').trim().replace(/^0? ?/, '') : '+' + n, 540, y0 + t + 145);
+}
+['tel', 'mesaj', 'ustyazi'].forEach(i => $(i).addEventListener('input', yaz));
+$('kopya').onclick = () => kopyala(adres, $('kopya'));
+$('kaydet').onclick = () => indir($('cv'), 'whatsapp-qr-karti.png');
+yaz();
+</script>
+</body>
+</html>

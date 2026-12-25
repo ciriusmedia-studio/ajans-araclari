@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotoğraftan renk paleti</title>
+<meta name="description" content="Fotoğrafın renklerini al: vişne, ayran, hardal.">
+<meta property="og:title" content="Fotoğraftan renk paleti">
+<meta property="og:description" content="Fotoğrafın renklerini al: vişne, ayran, hardal.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#39406f;--line:#525a8a}
+#renkler{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 16px}
+#renkler button{min-height:112px;padding:12px;border:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+#renkler b{font-size:1.125rem;line-height:1.2}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Bu fotoğrafta vişne, hardal ve biraz ayran var</h1>
+  <p>Bir fotoğraf aç, öne çıkan altı rengi adıyla ve koduyla al. Rengin üstüne tıklayınca kodu kopyalanır.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <div class="row" style="margin:0 0 16px"><label class="btn"><input type="file" id="dosya" accept="image/*">Fotoğraf seç</label><span class="note" id="not" aria-live="polite">Şu an örnek bir resim görüyorsun.</span></div>
+    <canvas id="on" width="1080" height="608" role="img" aria-label="Seçilen fotoğraf"></canvas>
+    <div id="renkler"></div>
+    <button class="btn" id="kaydet" type="button">Paleti görsel olarak indir</button>
+  </div>
+</main>
+<footer>Fotoğrafın cihazından çıkmaz. Renk adları en yakın mutfak, bahçe ve gökyüzü rengine göre verilir, resmî bir katalog değildir. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+let im = ornekResim(), palet = [];
+const AD = { Ayran: 'f7f4ec', Kaymak: 'f3e6c8', Kum: 'd9c3a0', Şeftali: 'f7b28c', Kayısı: 'f2994a', Bal: 'e0a030', Hardal: 'c79a1e', Limon: 'f4e04d', Kiremit: 'b5533c', Domates: 'd8402f', Vişne: '8c1c3a', Bordo: '5a1626', 'Gül kurusu': 'c08081', 'Pamuk şeker': 'f5b8cf', Fuşya: 'd12e88', Leylak: 'b79bd1', Patlıcan: '43284f', Menekşe: '6b4a9e', Lacivert: '1c2a55', 'Kot mavisi': '4a6d95', 'Gök mavisi': '86bfe6', Turkuaz: '2ab5b0', Petrol: '1d6b74', 'Çam yeşili': '1f4d3a', Çimen: '4f9a3d', Fıstık: 'a9c46c', Zeytin: '6f7331', Nane: 'b5e0cd', Tarçın: '96592f', 'Türk kahvesi': '4a2c1c', Kestane: '6e3b2a', Kömür: '23262b', Duman: '7d858c', Gümüş: 'c3c9ce', Gece: '10141f' };
+const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+const kod = r => '#' + r.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+// Göze göre renk farkı için Lab uzayı
+function lab(r) {
+  const [R, G, B] = r.map(v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; }), f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const x = f((.4124 * R + .3576 * G + .1805 * B) / .9505), y = f(.2126 * R + .7152 * G + .0722 * B), z = f((.0193 * R + .1192 * G + .9505 * B) / 1.089);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const fark = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+const ADLAR = Object.entries(AD).map(([ad, h]) => [ad, lab(rgb(h))]);
+function bul() {
+  const k = tuval(90, 90), c = k.getContext('2d', { willReadFrequently: true }); c.fillStyle = '#fff'; c.fillRect(0, 0, 90, 90); c.drawImage(im, 0, 0, 90, 90);
+  const d = c.getImageData(0, 0, 90, 90).data, n = [];
+  for (let i = 0; i < d.length; i += 4) { const r = [d[i], d[i + 1], d[i + 2]]; n.push({ r, l: lab(r) }); }
+  // Birbirinden en uzak altı renkten başla, sonra her birini kendi grubunun ortalamasına çek
+  const m = [n[0].l]; while (m.length < 6) { let en = n[0], u = -1; for (const p of n) { const q = Math.min(...m.map(x => fark(x, p.l))); if (q > u) { u = q; en = p; } } m.push(en.l); }
+  let grup;
+  for (let t = 0; t < 12; t++) {
+    grup = m.map(() => ({ s: 0, r: [0, 0, 0] }));
+    for (const p of n) { let g = 0, u = 1e9; m.forEach((x, i) => { const q = fark(x, p.l); if (q < u) { u = q; g = i; } }); grup[g].s++; p.r.forEach((v, i) => { grup[g].r[i] += v; }); }
+    grup.forEach((g, i) => { if (g.s) m[i] = lab(g.r.map(v => v / g.s)); });
+  }
+  const kullanildi = new Set();
+  palet = grup.filter(g => g.s).sort((a, b) => b.s - a.s).map(g => {
+    const r = g.r.map(v => v / g.s), l = lab(r), ad = ADLAR.filter(a => !kullanildi.has(a[0])).sort((a, b) => fark(a[1], l) - fark(b[1], l))[0][0];
+    kullanildi.add(ad); return { kod: kod(r), ad, yazi: l[0] > 58 ? '#10231d' : '#fff' };
+  });
+  kapla($('on').getContext('2d'), im, 0, 0, 1080, 608);
+  $('renkler').replaceChildren(...palet.map(p => {
+    const s = el('span', { textContent: p.kod }), b = el('button', { type: 'button' }, el('b', { textContent: p.ad }), s);
+    b.style.background = p.kod; b.style.color = p.yazi; b.onclick = () => kopyala(p.kod, s); b.setAttribute('aria-label', p.ad + ', ' + p.kod + ', kodu kopyala'); return b;
+  }));
+}
+gorselSec($('dosya'), $('not'), i => { im = i; bul(); });
+$('kaydet').onclick = () => {
+  const cv = tuval(1080, 1350), c = cv.getContext('2d'), f = '"Schibsted Grotesk","Segoe UI",sans-serif', y = 610 / palet.length;
+  c.textBaseline = 'middle'; kapla(c, im, 0, 0, 1080, 740);
+  palet.forEach((p, i) => { c.fillStyle = p.kod; c.fillRect(0, 740 + i * y, 1080, y + 1); c.fillStyle = p.yazi; c.textAlign = 'left'; c.font = '800 46px ' + f; c.fillText(p.ad, 60, 740 + (i + .5) * y); c.textAlign = 'right'; c.font = '400 40px ' + f; c.fillText(p.kod, 1020, 740 + (i + .5) * y); });
+  indir(cv, 'renk-paleti.png');
+};
+bul();
+</script>
+</body>
+</html>

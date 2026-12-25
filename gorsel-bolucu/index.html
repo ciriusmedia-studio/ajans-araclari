@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Görsel bölücü</title>
+<meta name="description" content="Tek fotoğrafı kaydırmalı gönderiye veya profil duvarına böl.">
+<meta property="og:title" content="Görsel bölücü">
+<meta property="og:description" content="Tek fotoğrafı kaydırmalı gönderiye veya profil duvarına böl.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#0f5a7a;--line:#2a7090}
+#parcalar{display:grid;gap:6px;margin:16px 0}
+#parcalar button{position:relative;padding:0;border:0;background:none;cursor:pointer}
+#parcalar span{position:absolute;left:6px;top:6px;min-width:28px;padding:2px 8px;background:var(--blade);font-weight:800;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Tek fotoğraf, bütün profil</h1>
+  <p>Fotoğrafını kaydırdıkça devam eden bir gönderiye veya profilini kaplayan bir duvara böl. Parçalar yükleme sırasıyla numaralanır.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <div class="row" style="margin:0 0 16px"><label class="btn"><input type="file" id="dosya" accept="image/*">Fotoğraf seç</label><span class="note" id="not" aria-live="polite">Şu an örnek bir resim görüyorsun.</span></div>
+    <div class="sec" id="bicim" role="group" aria-label="Bölme biçimi"></div>
+    <label class="alan" style="margin:0">Yatay konum<input type="range" id="ox" min="0" max="100" value="50"></label>
+    <label class="alan" style="margin:0">Dikey konum<input type="range" id="oy" min="0" max="100" value="50"></label>
+    <div id="parcalar"></div>
+    <p class="note" id="aciklama"></p>
+    <button class="btn" id="hepsi" type="button">Bütün parçaları indir</button>
+  </div>
+</main>
+<footer>Fotoğrafın cihazından çıkmaz. Tarayıcın birden fazla dosya indirmek için izin isteyebilir. Tek bir parçayı indirmek için üstüne tıkla. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+let im = ornekResim(), bicim = 'k3', parcalar = [];
+const BICIM = [['k2', '2 kaydırma'], ['k3', '3 kaydırma'], ['k5', '5 kaydırma'], ['k10', '10 kaydırma'], ['d1', 'Duvar 3×1'], ['d2', 'Duvar 3×2'], ['d3', 'Duvar 3×3']];
+function bol() {
+  const duvar = bicim[0] === 'd', n = +bicim.slice(1), sut = duvar ? 3 : n, sat = duvar ? n : 1, w = 1080, h = duvar ? 1440 : 1350;
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(sut * w / iw, sat * h / ih);
+  const x0 = (iw * k - sut * w) * $('ox').value / 100, y0 = (ih * k - sat * h) * $('oy').value / 100;
+  parcalar = [];
+  $('parcalar').style.gridTemplateColumns = 'repeat(' + sut + ',1fr)';
+  $('parcalar').replaceChildren();
+  for (let i = 0; i < sut * sat; i++) {
+    const cv = tuval(w, h), x = i % sut, y = Math.floor(i / sut);
+    // Profilde en yeni gönderi sol üstte durur, o yüzden duvar sondan başa yüklenir
+    const no = duvar ? sut * sat - i : i + 1, ad = no + '-parca.jpg';
+    cv.getContext('2d').drawImage(im, -x0 - x * w, -y0 - y * h, iw * k, ih * k);
+    parcalar.push({ cv, ad, no });
+    const b = el('button', { type: 'button', title: ad + ' dosyasını indir' }, cv, el('span', { textContent: no }));
+    b.setAttribute('aria-label', no + '. parçayı indir'); b.onclick = () => indir(cv, ad); $('parcalar').append(b);
+  }
+  $('aciklama').textContent = duvar ? 'Önce 1 numarayı paylaş, sonra sırayla devam et. Sonradan paylaştıkların duvarı kaydırır; üçer üçer paylaşırsan düzen bozulmaz.' : 'Hepsini tek gönderide, 1 numaradan başlayarak seç.';
+}
+gorselSec($('dosya'), $('not'), i => { im = i; bol(); });
+secici($('bicim'), BICIM, bicim, d => { bicim = d; bol(); });
+let bekle; ['ox', 'oy'].forEach(i => $(i).addEventListener('input', () => { cancelAnimationFrame(bekle); bekle = requestAnimationFrame(bol); }));
+$('hepsi').onclick = async () => { for (const p of [...parcalar].sort((a, b) => a.no - b.no)) { indir(p.cv, p.ad); await new Promise(r => setTimeout(r, 450)); } };
+bol();
+</script>
+</body>
+</html>
