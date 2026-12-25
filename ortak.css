@@ -1,0 +1,23 @@
+:root{--mat:#17604f;--line:#2a7563;--ink:#10231d;--soft:#51655e;--rule:#cfdad5;--gel:#b3153c;--mark:#ffc9d5;--blade:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:400 1.0625rem/1.55 "Schibsted Grotesk","Segoe UI",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blade);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+header{padding:40px max(24px,50% - 356px) 88px;color:#fff;background-color:var(--mat);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:center}
+main,footer{max-width:760px;margin-inline:auto}
+h1{margin:20px 0 12px;font-size:clamp(2rem,6vw,3rem);line-height:1.04;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+header p{margin:0;max-width:54ch}
+header a{color:#fff;display:inline-block;padding:10px 0}
+main{padding:0 24px}
+h2{margin:32px 0 8px;font-size:1.1875rem}
+.sheet{margin-top:-56px;background:#fff;border:2px solid var(--ink)}
+.sheet textarea{display:block;width:100%;min-height:170px;padding:18px;border:0;background:none;resize:vertical}
+.sheet textarea:focus-visible{outline-offset:0}
+.row{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+.link{min-height:44px;padding:0;background:none;border:0;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
+.note{color:var(--soft)}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+li{padding:14px 0;border-bottom:1px solid var(--rule)}
+li p{margin:0}
+li a{font-weight:700;font-size:1.1875rem;color:var(--ink);text-underline-offset:4px}
+footer{padding:24px;margin-top:32px;font-size:.9375rem;color:var(--soft)}
