@@ -1,32 +1,34 @@
 # Ajans Araçları
 
-Sosyal medya ve reklam işi yapanlar için küçük, ücretsiz, Türkçe araçlar. Tarayıcıda açılır, kurulum ve üyelik istemez. Açtığın görseller ve yapıştırdığın metinler cihazından çıkmaz.
+Sosyal medya, reklam ve dükkân işleri için 13 küçük, ücretsiz, Türkçe araç. Tarayıcıda açılır, kurulum ve üyelik istemez. Açtığın görseller ve yazdığın metinler cihazından çıkmaz.
 
 **[Araçları kullan](https://ciriusmedia-studio.github.io/ajans-araclari/)**
 
-*Small, free, browser-based tools for social media and marketing work. Interface in Turkish.*
+*13 small, free, browser-based tools for social media, marketing and small shops. Interface in Turkish.*
 
-## Araçlar
+| Araç | Ne yapar |
+| --- | --- |
+| [Müşteri revizesi simülatörü](https://ciriusmedia-studio.github.io/ajans-araclari/revize-simulatoru/) | Tertemiz bir afişi müşteri istekleriyle adım adım bozar. Tasarımcılar için. |
+| [Çekiliş](https://ciriusmedia-studio.github.io/ajans-araclari/cekilis/) | Yorumlardan veya isimlerden rastgele kazanan ve yedek seçer, tekrarları çıkarır. |
+| [Esnaf notu yapıcı](https://ciriusmedia-studio.github.io/ajans-araclari/esnaf-notu/) | Dükkân camına asılan notları görsel olarak hazırlar. |
+| [Görsel bölücü](https://ciriusmedia-studio.github.io/ajans-araclari/gorsel-bolucu/) | Tek fotoğrafı kaydırmalı gönderiye veya profil duvarına böler. |
+| [Reels alan kontrolü](https://ciriusmedia-studio.github.io/ajans-araclari/reels-alan-kontrolu/) | Kapaktaki yazı düğmelerin altında kalıyor mu, gösterir. |
+| [Bir saniye testi](https://ciriusmedia-studio.github.io/ajans-araclari/bir-saniye-testi/) | Reklamı bir an gösterip ne hatırlandığını sorar. |
+| [Fotoğraftan renk paleti](https://ciriusmedia-studio.github.io/ajans-araclari/renk-paleti/) | Fotoğrafın altı rengini adıyla ve koduyla verir. |
+| [Renk körü gözüyle](https://ciriusmedia-studio.github.io/ajans-araclari/renk-koru-gozuyle/) | Tasarımı renk körlüğü benzetimiyle karşılaştırır. |
+| [Süslü yazı](https://ciriusmedia-studio.github.io/ajans-araclari/suslu-yazi/) | Instagram profili için şekilli harfler üretir, Türkçe harflerle çalışır. |
+| [Klişe avcısı](https://ciriusmedia-studio.github.io/ajans-araclari/klise-avcisi/) | Reklam metnindeki basmakalıp sözleri işaretler. |
+| [Türkçe harf düzeltici](https://ciriusmedia-studio.github.io/ajans-araclari/harf-duzeltici/) | i/İ hatasını önler, bozulmuş Türkçe harfleri onarır. |
+| [WhatsApp linki ve QR](https://ciriusmedia-studio.github.io/ajans-araclari/whatsapp-qr/) | Hazır mesajlı link ve yazdırılabilir QR kart hazırlar. |
+| [İndirim gerçeği](https://ciriusmedia-studio.github.io/ajans-araclari/indirim-gercegi/) | Arka arkaya indirimlerin ve "3 al 2 öde"nin gerçek oranını hesaplar. |
 
-### [Reels alan kontrolü](https://ciriusmedia-studio.github.io/ajans-araclari/reels-alan-kontrolu/)
+## Notlar
 
-Kapağındaki yazı Instagram düğmelerinin altında mı kalıyor? Görselini aç, yazının etrafına bir kutu çiz. Araç yazının görünüp görünmediğini, görünmüyorsa kaç piksel taşıman gerektiğini söyler. Canva, Photoshop ve CapCut için saydam kılavuz da indirir.
-
-| Yer | Üst | Alt | Yanlar | 1080 × 1920'de güvenli alan |
-| --- | --- | --- | --- | --- |
-| Reels | %14 | %35 | %6 | 950 × 979 |
-| Hikâye | %14 | %20 | %6 | 950 × 1267 |
-| Profil ızgarası (3:4) | %12,5 | %12,5 | 0 | 1080 × 1440 |
-
-Reels ve hikâye payları Meta'nın **reklamlar** için önerdiği oranlara dayanır. Normal paylaşımlar için yayımlanmış resmî bir ölçü yok. Hikâyede yan pay kesin bir kural değil, tedbir olarak eklendi. Bir ölçünün değiştiğini fark edersen kaynağıyla birlikte haber ver.
-
-### [Klişe avcısı](https://ciriusmedia-studio.github.io/ajans-araclari/klise-avcisi/)
-
-Reklam metnindeki "sizi bekliyor", "kalitenin adresi" gibi kalıpları işaretler, yerine ne yazabileceğini söyler. Ekli ve büyük harfli yazımları da bulur.
-
-### [Türkçe harf düzeltici](https://ciriusmedia-studio.github.io/ajans-araclari/harf-duzeltici/)
-
-"istanbul"u "ISTANBUL" değil "İSTANBUL" yapar. "ÅŸ", "Ã§" gibi bozulmuş harfleri onarır. Başlık düzeni, cümle düzeni ve web adresi biçimi de verir.
+- **Reels ölçüleri** Meta'nın reklamlar için önerdiği oranlara dayanır. Reels: üst %14, alt %35, yanlar %6. Hikâye: üst %14, alt %20, yanlarda tedbiren %6. Normal paylaşımlar için yayımlanmış resmî bir ölçü yok.
+- **Renk körlüğü benzetimi** Machado, Oliveira ve Fernandes'in 2009 tarihli modelini kullanır. Yaklaşıktır, tıbbi test değildir.
+- **Çekiliş** tarayıcının güvenli rastgele sayı üreticisini kullanır. Ödüllü çekilişler izne bağlı olabilir.
+- **QR kodu** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) kütüphanesiyle üretilir (MIT).
+- Yazı tipleri Google Fonts'tan yüklenir.
 
 ## Bilgisayarında kullanmak
 
@@ -36,15 +38,16 @@ Reklam metnindeki "sizi bekliyor", "kalitenin adresi" gibi kalıpları işaretle
 
 Yazılım bilmen gerekmiyor. **Issues** bölümünden şunları yazabilirsin:
 
-- Duymaktan bıktığın bir reklam klişesi ve yerine ne yazılabileceği
-- Kendi telefonunda ölçülerin tutmadığı bir ekran görüntüsü
-- Hatalı veya anlaşılmayan bir metin
-- İşinde sürekli elle yaptığın, küçük bir araca dönüşebilecek bir iş
+- Müşteriden duyduğun en unutulmaz revize
+- Bir dükkân camında gördüğün güzel bir not
+- Duymaktan bıktığın bir reklam klişesi
+- Hatalı çalışan veya anlaşılmayan bir şey
+- Küçük bir araca dönüşebilecek, sürekli elle yaptığın bir iş
 
-Klişe listesi `klise-avcisi/index.html` dosyasındaki `KALIPLAR` bölümünde durur. Yeni bir kalıp eklemek için bir satır yazman yeterli.
+Metin eklemek için ilgili klasördeki `index.html` dosyasında `REVIZE`, `NOTLAR` veya `KALIPLAR` listesine bir satır yazman yeterli.
 
 ## Lisans
 
 MIT. Ayrıntılar `LICENSE` dosyasında.
 
-Bu proje bağımsızdır; Instagram, Meta veya adı geçen diğer markalarla ilgisi yoktur.
+Bu proje bağımsızdır; Instagram, WhatsApp, Meta veya adı geçen diğer markalarla ilgisi yoktur.

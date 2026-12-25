@@ -1,0 +1,21 @@
+.ic{padding:20px}
+.btn{min-height:52px;padding:0 24px;border:2px solid var(--ink);background:var(--blade);font-weight:800;cursor:pointer;display:inline-flex;align-items:center}
+.btn:hover{background:#ffdf70}
+.btn:disabled{opacity:.45;cursor:default}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.btn:focus-within{outline:3px solid var(--blade);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.row{align-items:center}
+.alan{display:block;margin:0 0 16px;font-weight:700}
+.alan input,.alan textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;min-height:48px;border:2px solid var(--ink);background:#fff;font:inherit;font-weight:400;color:inherit}
+.sheet .alan textarea{min-height:110px;padding:10px 12px;border:2px solid var(--ink)}
+.yan{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 16px;align-items:end}
+.onay{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:8px}
+.onay input{width:22px;height:22px;accent-color:var(--mat)}
+.sec{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.sec button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:#fff;cursor:pointer}
+.sec button:hover{background:#f1f5f3}
+.sec button[aria-pressed=true]{background:var(--mat);color:#fff;font-weight:700}
+canvas{display:block;width:100%;height:auto}
+.dar{max-width:400px;margin:0 auto 16px}
+input[type=range]{width:100%;accent-color:var(--mat);min-height:44px}
+[hidden]{display:none!important}

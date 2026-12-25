@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İndirim gerçeği</title>
+<meta name="description" content="%50 + %20, %70 etmez. Gerçek indirimi gör.">
+<meta property="og:title" content="İndirim gerçeği">
+<meta property="og:description" content="%50 + %20, %70 etmez. Gerçek indirimi gör.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#a3201d;--line:#b84340}
+#buyuk{margin:16px 0 4px;font-size:clamp(2.25rem,9vw,4rem);line-height:1;font-weight:800;letter-spacing:-.03em}
+.cubuk{height:28px;margin:14px 0 4px;background:var(--mark)}
+.cubuk div{height:100%;background:var(--mat);transition:width .25s}
+#adimlar li{display:flex;justify-content:space-between;gap:16px}
+#adimlar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.cubuk div{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>%50 + %20, %70 etmez</h1>
+  <p>Arka arkaya indirimi, "3 al 2 öde"yi, önce zam sonra indirimi yaz. Cebinde gerçekten ne kaldığını gör.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <div class="sec" id="hazir" role="group" aria-label="Hazır örnekler"></div>
+    <div class="yan">
+      <label class="alan">Eski fiyat (TL)<input id="fiyat" type="number" min="0" inputmode="decimal"></label>
+      <label class="alan">Önce yapılan zam (%)<input id="zam" type="number" min="0" inputmode="decimal"></label>
+      <label class="alan">1. indirim (%)<input id="i1" type="number" min="0" max="100" inputmode="decimal"></label>
+      <label class="alan">2. indirim (%)<input id="i2" type="number" min="0" max="100" inputmode="decimal"></label>
+      <label class="alan">Kaç al<input id="al" type="number" min="1" inputmode="numeric"></label>
+      <label class="alan">Kaç öde<input id="ode" type="number" min="1" inputmode="numeric"></label>
+    </div>
+    <div aria-live="polite"><p id="buyuk"></p><p id="cumle" style="margin:0;font-size:1.1875rem"></p></div>
+    <div class="cubuk" aria-hidden="true"><div id="kalan"></div></div>
+    <p class="note" style="margin:0">Koyu kısım ödediğin, açık kısım cebinde kalan.</p>
+  </div>
+  <h2>Nasıl hesaplandı?</h2><ul id="adimlar"></ul>
+</main>
+<footer>"Eski fiyat", zamdan önceki gerçek fiyattır. "3 al 2 öde"de sonuç, üçünü de zaten alacaksan geçerlidir. Bir tane lazımsa fazladan para harcamış olursun. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+const ALAN = ['fiyat', 'zam', 'i1', 'i2', 'al', 'ode'];
+const ORNEK = { '%50 + %20': [1000, 0, 50, 20, 1, 1], '3 al 2 öde': [1000, 0, 0, 0, 3, 2], 'Önce zam, sonra indirim': [1000, 40, 40, 0, 1, 1], '2. ürün %50': [1000, 0, 0, 0, 2, 1.5] };
+const tl = v => v.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL', yz = v => '%' + v.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+function hesap() {
+  const [f, z, a, b, al, ode] = ALAN.map(i => Math.max(0, parseFloat($(i).value) || 0)), adim = [['Eski fiyat', f]];
+  const hata = !f ? 'Eski fiyatı yaz.' : a > 100 || b > 100 ? 'İndirim %100\'den büyük olamaz.' : ode > al ? 'Ödenen adet, alınan adetten fazla olamaz.' : !al || !ode ? 'Kaç al ve kaç öde kutularına en az 1 yaz.' : '';
+  $('adimlar').hidden = !!hata;
+  if (hata) { $('buyuk').textContent = '…'; $('cumle').textContent = hata; $('kalan').style.width = '0'; return; }
+  let p = f; const ekle = (ad, k) => { p *= k; adim.push([ad, p]); };
+  if (z) ekle(yz(z) + ' zamdan sonra', 1 + z / 100);
+  if (a) ekle(yz(a) + ' indirimden sonra', 1 - a / 100);
+  if (b) ekle('Üstüne ' + yz(b) + ' indirimden sonra', 1 - b / 100);
+  if (al !== ode) ekle(al.toLocaleString('tr-TR') + ' al ' + ode.toLocaleString('tr-TR') + ' öde, tanesi', ode / al);
+  const oran = (1 - p / f) * 100;
+  $('buyuk').textContent = Math.abs(oran) < .05 ? 'İndirim yok' : oran > 0 ? yz(oran) + ' indirim' : yz(-oran) + ' zam';
+  $('cumle').textContent = Math.abs(oran) < .05 ? 'Eski fiyatla aynı parayı ödüyorsun.' : tl(f) + ' yerine ' + tl(p) + ' ödüyorsun.' + (oran < 0 ? ' Buna indirim denmez.' : z ? ' Etikette yazan indirim bu değil.' : '');
+  $('kalan').style.width = Math.min(100, p / f * 100) + '%';
+  $('adimlar').replaceChildren(...adim.map(([ad, v]) => el('li', {}, el('span', { textContent: ad }), el('b', { textContent: tl(v) }))));
+}
+function doldur(ad) { ORNEK[ad].forEach((v, i) => { $(ALAN[i]).value = v; }); hesap(); }
+secici($('hazir'), Object.keys(ORNEK).map(k => [k, k]), '%50 + %20', doldur);
+ALAN.forEach(i => $(i).addEventListener('input', () => { [...$('hazir').children].forEach(b => b.setAttribute('aria-pressed', false)); hesap(); }));
+$('ode').step = 'any'; doldur('%50 + %20');
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çekiliş</title>
+<meta name="description" content="İsimleri yapıştır, kazananı herkesin önünde rastgele seç.">
+<meta property="og:title" content="Çekiliş">
+<meta property="og:description" content="İsimleri yapıştır, kazananı herkesin önünde rastgele seç.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#5b2a86;--line:#6f4298}
+#sahne{display:grid;place-items:center;min-height:150px;margin:16px 0 0;padding:16px;background:var(--mat);color:#fff;font-size:clamp(1.75rem,7vw,3.25rem);font-weight:800;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+#liste b{font-size:1.1875rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Kazananı herkesin önünde seç</h1>
+  <p>İsimleri veya yorumları yapıştır, ekranını kaydederek çekilişi başlat. Kazananlar ve yedekler rastgele seçilir.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <label class="alan">Katılanlar, her satıra bir kişi<textarea id="metin" style="min-height:170px" spellcheck="false"></textarea></label>
+    <div class="yan"><label class="alan">Kazanan sayısı<input id="kazanan" type="number" min="1" max="100" value="1" inputmode="numeric"></label><label class="alan">Yedek sayısı<input id="yedek" type="number" min="0" max="100" value="1" inputmode="numeric"></label></div>
+    <label class="onay"><input id="tek" type="checkbox" checked>Aynı kişiyi bir kez say</label>
+    <p class="note" id="not" aria-live="polite" style="margin:0 0 12px"></p>
+    <div class="row"><button class="btn" id="basla" type="button">Çekilişi başlat</button><button class="link" id="kaydet" type="button" hidden>Sonucu görsel olarak indir</button></div>
+    <div id="sahne" hidden></div>
+  </div>
+  <div aria-live="polite"><h2 id="baslik" hidden>Sonuç</h2><ul id="liste" hidden></ul></div>
+</main>
+<footer>İsimler cihazından çıkmaz. Satır @ ile başlıyorsa yalnızca kullanıcı adı alınır, yani yorumları olduğu gibi yapıştırabilirsin. Türkiye'de ödüllü çekilişler izne bağlı olabilir; duyurmadan önce kuralları kontrol et. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+let sonuc = [], suruyor = false;
+// Tarayıcının güvenli rastgele sayı üreticisi, her sayıya eşit şans
+function rastgele(n) {
+  const sinir = Math.floor(4294967296 / n) * n, d = new Uint32Array(1);
+  do crypto.getRandomValues(d); while (d[0] >= sinir);
+  return d[0] % n;
+}
+function karistir(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rastgele(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function kisiler() {
+  const hepsi = $('metin').value.split('\n').map(s => s.trim()).filter(Boolean).map(s => (s.match(/^@[\w.]+/) || [s])[0]);
+  if (!$('tek').checked) return { hepsi, liste: hepsi };
+  const m = new Map(); hepsi.forEach(s => { const k = s.toLocaleLowerCase('tr'); if (!m.has(k)) m.set(k, s); });
+  return { hepsi, liste: [...m.values()] };
+}
+const sayi = (id, enaz) => Math.max(enaz, Math.min(100, Math.floor(+$(id).value) || 0));
+function durum() {
+  const { hepsi, liste } = kisiler(), gerek = sayi('kazanan', 1) + sayi('yedek', 0), fark = hepsi.length - liste.length;
+  $('not').textContent = !liste.length ? 'Önce katılanları yapıştır.' : liste.length < gerek ? liste.length + ' kişi var, ' + gerek + ' kişi seçilecek. Sayıları azalt veya kişi ekle.' : liste.length + ' kişi katılıyor.' + (fark ? ' ' + fark + ' tekrar çıkarıldı.' : '');
+  $('basla').disabled = suruyor || !liste.length || liste.length < gerek;
+}
+function goster() {
+  $('liste').replaceChildren(...sonuc.map(k => el('li', {}, el('p', { className: 'note', textContent: k.tur }), el('b', { textContent: k.ad }))));
+  $('liste').hidden = $('baslik').hidden = $('kaydet').hidden = false;
+}
+$('basla').onclick = async () => {
+  const { liste } = kisiler(), kz = sayi('kazanan', 1), yd = sayi('yedek', 0);
+  const secilen = karistir(liste).slice(0, kz + yd);
+  sonuc = secilen.map((ad, i) => ({ ad, tur: i < kz ? (kz > 1 ? i + 1 + '. kazanan' : 'Kazanan') : (yd > 1 ? i - kz + 1 + '. yedek' : 'Yedek') }));
+  suruyor = true; durum(); $('sahne').hidden = false; $('liste').hidden = $('baslik').hidden = $('kaydet').hidden = true;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    for (let i = 0; i < 26; i++) { $('sahne').textContent = liste[rastgele(liste.length)]; await new Promise(r => setTimeout(r, 40 + i * i * .45)); }
+  $('sahne').textContent = '🎉 ' + secilen.slice(0, kz).join(', ');
+  suruyor = false; durum(); goster();
+};
+$('kaydet').onclick = () => {
+  const cv = tuval(1080, 1350), c = cv.getContext('2d'), f = '"Schibsted Grotesk","Segoe UI",sans-serif';
+  c.fillStyle = '#5b2a86'; c.fillRect(0, 0, 1080, 1350); c.fillStyle = '#ffd23f'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '800 84px ' + f; c.fillText('Çekiliş sonucu', 540, 170); c.fillStyle = '#fff';
+  const y = sigdir(c, sonuc.map(k => k.tur + ': ' + k.ad).join('\n'), 920, 860, b => '700 ' + b + 'px ' + f, 76, 1.45);
+  y.satirlar.forEach((t, i) => c.fillText(t, 540, 720 + (i - (y.satirlar.length - 1) / 2) * y.y));
+  c.font = '400 36px ' + f; c.fillText(new Date().toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }), 540, 1260);
+  indir(cv, 'cekilis-sonucu.png');
+};
+['metin', 'kazanan', 'yedek', 'tek'].forEach(i => $(i).addEventListener('input', durum));
+$('metin').value = 'Defne\nMert\nElif\nKerem\nZeynep\nmert\n@kuytu.kahve bu çekiliş benim\nAslı'; durum();
+</script>
+</body>
+</html>

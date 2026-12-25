@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Müşteri revizesi simülatörü</title>
+<meta name="description" content="Tertemiz bir afiş, bitmeyen revizeler. Dosya adı: final_SON_v12.">
+<meta property="og:title" content="Müşteri revizesi simülatörü">
+<meta property="og:description" content="Tertemiz bir afiş, bitmeyen revizeler. Dosya adı: final_SON_v12.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="../arac.css">
+<style>
+:root{--mat:#7a2348;--line:#8f3a5d}
+#afis{width:auto;max-width:100%;max-height:58vh;margin:0 auto}
+#mesaj{margin:16px 0 0;padding:14px 16px;background:#f3e3ea;font-size:1.1875rem;font-weight:700}
+#dosya{text-align:center;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Çok güzel olmuş, küçük bir revizemiz var</h1>
+  <p>Tertemiz bir kafe afişiyle başlıyorsun. Müşteri ne isterse uygula, sonucu indirip tasarımcı arkadaşına gönder.</p>
+</header>
+<main>
+  <div class="sheet ic">
+    <canvas id="afis" width="1080" height="1350" role="img" aria-label="Afişin son hali"></canvas>
+    <p class="note" id="dosya"></p>
+    <p id="mesaj" aria-live="polite"></p>
+    <div class="row" style="margin-top:14px"><button class="btn" id="yap" type="button">Uygula, gönder</button><button class="link" id="kaydet" type="button">Afişi indir</button><button class="link" id="bas" type="button">Baştan başla</button></div>
+  </div>
+</main>
+<footer>Kuytu Kahve ve müşterisi kurgudur. Benzerlik varsa hepimiz aynı müşteriyle çalışmışızdır. Hata görürsen <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>.</footer>
+<script src="../arac.js"></script>
+<script>
+const cv = $('afis'), c = cv.getContext('2d');
+let n = 0, s = {};
+// Yeni revize eklemek için: [müşterinin mesajı, afişte değişen şey]
+const REVIZE = [
+  ['Logo biraz küçük kalmış sanki, büyütelim mi?', s => { s.logo = 2; }],
+  ['Çok boş duruyor. Telefon numarası da koyalım.', s => { s.tel = 1; }],
+  ['Renkler biraz sönük. Kırmızı yapalım, dikkat çeksin.', s => { s.kirmizi = 1; }],
+  ['Kampanya patlangacı da ekleyelim. "ŞOK" yazsın.', s => { s.sok = 1; }],
+  ['Yazı tipi çok ciddi. Daha samimi, eğlenceli bir şey?', s => { s.komik = 1; }],
+  ['Bir de el sıkışan insanlar koyalım, güven verir.', s => { s.el = 1; }],
+  ['Logo hâlâ küçük.', s => { s.logo = 3.3; }],
+  ['Eşim de baktı, biraz parıltı istiyor.', s => { s.parilti = 1; }],
+  ['Şubelerimizi de alta yazalım, hepsi görünsün.', s => { s.sube = 1; }],
+  ['Yeğenim bilgisayardan anlıyor, yazıya gökkuşağı yapalım dedi.', s => { s.gokkusagi = 1; }],
+  ['Sosyal medya hesapları da olsun. Faksı da unutmayalım.', s => { s.sosyal = 1; }],
+  ['Biz bunu kendi aramızda konuştuk, ilk hali daha iyiymiş. Ona dönelim.', s => { for (const k in s) delete s[k]; }]
+];
+const DOSYA = ['afis.psd', 'afis_v2.psd', 'afis_final.psd', 'afis_final2.psd', 'afis_final_SON.psd', 'afis_final_SON_duzeltme.psd', 'afis_GERCEK_final.psd', 'afis_GERCEK_final_v3.psd', 'afis_final_SON_bu_son.psd', 'afis_final_esim_onayli.psd', 'afis_final_yegen.psd', 'afis_final_v12_artik_yeter.psd', 'afis.psd'];
+
+function ciz() {
+  const yazi = s.komik ? '"Comic Sans MS","Comic Neue",cursive' : '"Schibsted Grotesk","Segoe UI",sans-serif';
+  const daire = (x, y, r, renk) => { c.fillStyle = renk; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  c.fillStyle = s.kirmizi ? '#e30613' : '#bfdcd9'; c.fillRect(0, 0, 1080, 1350);
+  c.lineWidth = 40; c.strokeStyle = '#fff'; c.beginPath(); c.arc(790, 690, 70, 0, 7); c.stroke();
+  daire(540, 690, 230, '#fff'); daire(540, 690, 192, '#4a2412'); daire(540, 690, 160, '#7a431f');
+  c.font = '800 ' + (s.komik ? 128 : 116) + 'px ' + yazi; c.fillStyle = s.kirmizi ? '#ffee00' : '#17323a';
+  if (s.gokkusagi) {
+    const g = c.createLinearGradient(140, 0, 940, 0);
+    ['#ff0', '#0f0', '#0ff', '#46f', '#f0f', '#ff0'].forEach((r, i) => g.addColorStop(i / 5, r));
+    c.fillStyle = '#000'; c.fillText('Salı kavurduk', 550, 262); c.fillStyle = g;
+    c.lineWidth = 14; c.strokeStyle = '#fff'; c.strokeText('Salı kavurduk', 540, 250);
+  }
+  c.fillText('Salı kavurduk', 540, 250);
+  if (s.sok) {
+    c.save(); c.translate(860, 460); c.rotate(.2); c.fillStyle = '#ffee00'; c.strokeStyle = '#000'; c.lineWidth = 8; c.beginPath();
+    for (let i = 0; i < 28; i++) { const r = i % 2 ? 130 : 195, a = i * Math.PI / 14; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#e30613'; c.font = '900 100px Impact,"Arial Black",sans-serif'; c.fillText('ŞOK!', 0, 6); c.restore();
+  }
+  if (s.el) { c.font = '230px sans-serif'; c.fillText('🤝', 190, 820); }
+  const r = 74 * (s.logo || 1), ly = s.sube ? 1040 : 1130;
+  daire(540, ly, r, '#17323a'); c.fillStyle = '#fff'; c.font = '800 ' + r * .5 + 'px "Schibsted Grotesk",sans-serif'; c.fillText('kuytu', 540, ly);
+  if (s.tel) { c.font = '900 84px ' + yazi; c.lineWidth = 16; c.strokeStyle = '#fff'; c.strokeText('0 (000) 000 00 00', 540, 400); c.fillStyle = '#0018ff'; c.fillText('0 (000) 000 00 00', 540, 400); }
+  if (s.sosyal) { c.textAlign = 'left'; c.font = '700 38px ' + yazi; c.fillStyle = '#fff'; ['web sitemiz', 'instagram', 'facebook', 'tiktok', 'faks: var'].forEach((t, i) => c.fillText('✔ ' + t, 790, 850 + i * 56)); c.textAlign = 'center'; }
+  if (s.sube) { c.fillStyle = '#000'; c.fillRect(0, 1240, 1080, 110); c.fillStyle = '#ffee00'; c.font = '700 40px ' + yazi; c.fillText('MERKEZ, ÇARŞI, SANAYİ, OTOGAR, YAKINDA PARİS', 540, 1297, 1040); }
+  if (s.parilti) { c.font = '110px sans-serif'; [[110, 110], [970, 120], [120, 520], [950, 740], [130, 1130], [600, 480]].forEach(([x, y]) => c.fillText('✨', x, y)); }
+}
+function yaz() {
+  ciz();
+  const bitti = n === REVIZE.length;
+  $('dosya').textContent = DOSYA[n];
+  $('mesaj').textContent = bitti ? 'Süper, tam istediğimiz gibi! Bunu ilk seferde yapsaydınız keşke.' : REVIZE[n][0];
+  $('yap').hidden = bitti;
+}
+$('yap').onclick = () => { REVIZE[n++][1](s); yaz(); };
+$('bas').onclick = () => { n = 0; s = {}; yaz(); };
+$('kaydet').onclick = () => indir(cv, DOSYA[n].replace('.psd', '.png'));
+yaz(); document.fonts.load('800 116px "Schibsted Grotesk"', 'Salı').then(ciz, ciz);
+</script>
+</body>
+</html>
