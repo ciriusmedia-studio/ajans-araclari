@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klişe avcısı</title>
+<meta name="description" content="Reklam metnindeki basmakalıp sözleri bulur, yerine ne yazabileceğini söyler.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak.css">
+<style>
+.ed{display:grid}
+.ed>*{grid-area:1/1;margin:0;padding:18px;min-height:170px;white-space:pre-wrap;overflow-wrap:break-word;letter-spacing:normal}
+.ed textarea{position:relative;height:100%;resize:none;overflow:hidden}
+#ayna{color:transparent}
+mark{color:transparent;background:var(--mark);box-shadow:0 2px 0 var(--gel)}
+li b{color:var(--gel)}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">Tüm araçlar</a>
+  <h1>Bu cümleyi rakibin de yazmış olabilir</h1>
+  <p>Reklam metnini yapıştır. Herkesin kullandığı kalıpları işaretleyelim, yerine ne yazabileceğini gör.</p>
+</header>
+<main>
+  <div class="sheet ed"><div id="ayna" aria-hidden="true"></div><textarea id="metin" aria-label="Reklam metni" spellcheck="false" placeholder="Metnini buraya yapıştır"></textarea></div>
+  <div class="row"><button class="link" id="temizle" type="button">Metni temizle</button></div>
+  <div aria-live="polite"><h2 id="baslik"></h2><p class="note" id="not"></p></div>
+  <ul id="liste"></ul>
+</main>
+<footer>Metnin cihazından çıkmaz. Liste elle hazırlandı, her klişeyi bilmez. Eksik gördüğünü <a href="https://github.com/ciriusmedia-studio/ajans-araclari/issues">GitHub'da yaz</a>, ekleyelim.</footer>
+<script>
+// Yeni kalıp eklemek için: [aranan söz (küçük harfle), öneri]
+// Sözün sonuna gelen ekler kendiliğinden yakalanır.
+const KALIPLAR = [
+  ['hayalin(?:iz)?deki', 'Müşterinin aradığı şeyi adıyla yaz: "denize 5 dakika, bahçeli".'],
+  ['eşsiz', 'Neyi farklıysa onu söyle. Başkasında olmayan tek bir ayrıntı yeter.'],
+  ['unutulmaz', 'İnsanların sonradan anlattığı anı yaz.'],
+  ['bir tık uzağ', 'Ne yapacağını söyle: "Mesaj at, 10 dakikada dönelim" gibi, tutabileceğin bir söz ver.'],
+  ['(?:kalite|lezzet|güzelli|konfor|şıklı|huzur|doğru)\\p{L}* adres', 'Gerçek adresini ya da insanların neden oraya geldiğini yaz.'],
+  ['kaliteli', 'Kaliteyi gösteren ayrıntıyı yaz: malzeme, süre, usta, garanti.'],
+  ['müşteri memnuniyeti', 'Memnun kalmayana ne yaptığını yaz: iade, yeniden yapma, telefonla arama.'],
+  ['uygun fiyat', 'Fiyatı veya başlangıç fiyatını yaz.'],
+  ['en iyi(?!mser)', 'Kanıtın varsa onu yaz. Yoksa bu iddiayı çıkar.'],
+  ['bir numara', 'Neye göre bir numara? Kaynağını yaz ya da çıkar.'],
+  ['fark yarat', 'Farkı anlat, yarattığını okuyan söylesin.'],
+  ['fark\\p{L}* hisse[dt]', 'Müşterinin fark edeceği tek somut şeyi yaz.'],
+  ['(?:sizi|seni|sizleri) bekliyor', 'Bekleyen şeyi değil, gelince ne olacağını anlat.'],
+  ['kaçırma', 'Son tarihi veya kalan gerçek sayıyı yaz.'],
+  ['son teknoloji', 'Cihazın adını ve müşteriye ne kazandırdığını yaz.'],
+  ['(?:uzman|profesyonel|deneyimli) (?:kadro|ekib|ekip)', 'Ekipten birinin adını, işini ve kaç yıldır yaptığını yaz.'],
+  ['lezzet şölen', 'Tabakta ne olduğunu yaz.'],
+  ['vazgeçilmez', 'İnsanların neden tekrar geldiğini yaz.'],
+  ['bir adım önde', 'Neyi daha erken veya daha iyi yaptığını yaz.'],
+  ['çözüm ortağ', 'Hangi sorunu çözdüğünü yaz.'],
+  ["7['’]?den 70['’]?e", 'Asıl müşterin kim? Ona seslen.'],
+  ['sınırları zorla', 'Ne yaptığını düz cümleyle anlat.'],
+  ['!{2,}', 'Tek ünlem yeter, çoğu zaman o da gerekmez.']
+].map(([k, o]) => [new RegExp((k[0] === '!' ? '' : '(?<![\\p{L}\\p{N}])') + k + (k[0] === '!' ? '' : '\\p{L}*'), 'gu'), o]);
+
+const $ = id => document.getElementById(id);
+const ORNEK = 'Lezzetin adresi Kuytu Kahve, uzman kadrosuyla sizi bekliyor!!\n\nEşsiz kahvelerimizi uygun fiyatlarla deneyin, bu fırsatı kaçırmayın.';
+
+function bul(metin) {
+  const kucuk = metin.toLocaleLowerCase('tr'), hepsi = [];
+  for (const [re, oneri] of KALIPLAR) for (const m of kucuk.matchAll(re)) hepsi.push({ a: m.index, z: m.index + m[0].length, oneri });
+  hepsi.sort((x, y) => x.a - y.a || y.z - x.z);
+  let son = 0;
+  return hepsi.filter(h => h.a >= son && (son = h.z));
+}
+function yaz() {
+  const metin = $('metin').value, sonuc = bul(metin), ayna = $('ayna');
+  let i = 0; ayna.textContent = '';
+  for (const h of sonuc) {
+    const m = document.createElement('mark');
+    m.textContent = metin.slice(h.a, h.z);
+    ayna.append(metin.slice(i, h.a), m); i = h.z;
+  }
+  ayna.append(metin.slice(i) + '\n');
+  $('liste').hidden = !sonuc.length;
+  $('liste').replaceChildren(...sonuc.map(h => {
+    const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p');
+    b.textContent = metin.slice(h.a, h.z); p.textContent = h.oneri; li.append(b, p); return li;
+  }));
+  $('baslik').textContent = !metin.trim() ? 'Henüz metin yok' : sonuc.length ? sonuc.length + ' klişe bulundu' : 'Bildiğimiz bir klişe yok';
+  $('not').textContent = !metin.trim() ? 'Yapıştırdığın anda sonucu burada görürsün.' : sonuc.length ? (metin === ORNEK ? 'Bu bir örnek metin. Üzerine kendi metnini yapıştır.' : '') :
+    'Son bir deneme: işletmenin adını silip rakibin adını yaz. Metin hâlâ doğruysa biraz daha ayrıntı ekle.';
+}
+$('metin').addEventListener('input', yaz);
+$('temizle').addEventListener('click', () => { $('metin').value = ''; yaz(); $('metin').focus(); });
+$('metin').value = ORNEK; yaz();
+</script>
+</body>
+</html>
