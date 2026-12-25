@@ -61,7 +61,7 @@ function yaz() {
   c.fillRect(x0, y0, t, t); c.fillStyle = '#000';
   for (let r = 0; r < k; r++) for (let s = 0; s < k; s++) if (q.isDark(r, s)) c.fillRect(x0 + (s + 4) * b, y0 + (r + 4) * b, b, b);
   c.fillStyle = '#fff'; c.font = '700 44px ' + f; c.fillText('Kameranı aç, kodu okut', 540, y0 + t + 80);
-  c.font = '400 44px ' + f; c.fillText(n.startsWith('90') ? '0' + n.slice(2).replace(/(\d{3})(\d{3})(\d\d)(\d\d)/, ' ($1) $2 $3 $4').trim().replace(/^0? ?/, '') : '+' + n, 540, y0 + t + 145);
+  c.font = '400 44px ' + f; c.fillText(n.startsWith('90') ? n.slice(2).replace(/(\d{3})(\d{3})(\d\d)(\d\d)/, '0 ($1) $2 $3 $4') : '+' + n, 540, y0 + t + 145);
 }
 ['tel', 'mesaj', 'ustyazi'].forEach(i => $(i).addEventListener('input', yaz));
 $('kopya').onclick = () => kopyala(adres, $('kopya'));
